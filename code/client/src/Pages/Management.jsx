@@ -240,7 +240,7 @@ function Management() {
   }
 
   return (
-    <div style={{ maxWidth: "1320px", margin: "auto", padding: "24px 20px" }}>
+    <div className="mgmt-container">
       {/* Top Banner Header */}
       <div
         style={{
@@ -873,12 +873,12 @@ function Management() {
               </div>
 
               <div
+                className="mgmt-span-2"
                 style={{
                   backgroundColor: "#ffffff",
                   padding: "20px",
                   borderRadius: "16px",
                   border: "1.5px solid #cbd5e1",
-                  gridColumn: "span 2",
                 }}
               >
                 <span style={{ fontSize: "12px", fontWeight: "800", color: "#475569", textTransform: "uppercase" }}>
@@ -1182,12 +1182,12 @@ function Management() {
               </div>
 
               <div
+                className="mgmt-span-2"
                 style={{
                   backgroundColor: "#ffffff",
                   padding: "22px",
                   borderRadius: "16px",
                   border: "1.5px solid #cbd5e1",
-                  gridColumn: "span 2",
                 }}
               >
                 <span style={{ fontSize: "12px", fontWeight: "800", color: "#475569", textTransform: "uppercase" }}>
@@ -1659,7 +1659,7 @@ function Management() {
 
           {/* Channel Previews Grid */}
           {notifData?.channels && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "18px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "18px" }}>
               {/* WhatsApp Card */}
               <div
                 style={{
@@ -1838,12 +1838,12 @@ function Management() {
               </div>
 
               <div
+                className="mgmt-span-2"
                 style={{
                   backgroundColor: "#ffffff",
                   padding: "22px",
                   borderRadius: "16px",
                   border: "1.5px solid #cbd5e1",
-                  gridColumn: "span 2",
                 }}
               >
                 <span style={{ fontSize: "12px", fontWeight: "800", color: "#475569", textTransform: "uppercase" }}>
@@ -1877,7 +1877,7 @@ function Management() {
 
           {/* Strengths and Opportunities Split */}
           {reviewSummaryData && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "16px" }}>
               <div
                 style={{
                   backgroundColor: "#ffffff",

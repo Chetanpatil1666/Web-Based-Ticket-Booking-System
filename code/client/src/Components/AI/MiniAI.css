@@ -152,3 +152,70 @@
   transform: translateY(-1px);
 }
 
+/* Responsive BlueBot Floating Trigger & Chat Window */
+.bluebot-trigger {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #1446A0 0%, #0d2f6c 100%);
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 12px 22px;
+  box-shadow: 0 8px 24px rgba(20, 70, 160, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  transition: all 0.2s ease;
+}
+
+.bluebot-window {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 380px;
+  max-height: 600px;
+  height: 84vh;
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.22);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  transition: width 0.2s ease;
+}
+
+.bluebot-window.expanded {
+  width: 460px;
+}
+
+@media (max-width: 600px) {
+  .bluebot-trigger {
+    bottom: 14px;
+    right: 14px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .bluebot-window,
+  .bluebot-window.expanded {
+    bottom: 10px;
+    right: 10px;
+    left: 10px;
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    height: 82vh;
+    max-height: 82vh;
+  }
+
+  .bluebot-expand-btn {
+    display: none !important;
+  }
+}
+

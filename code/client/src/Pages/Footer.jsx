@@ -56,7 +56,7 @@ const modalData = {
         <p style={{ fontSize: "15px", color: "#444", lineHeight: "1.7" }}>
           <strong>BlueBus</strong> is India's leading online bus ticketing and travel mobility platform. Founded with the mission to make inter-city travel seamless, affordable, and safe for millions of passengers nationwide.
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", margin: "15px 0" }}>
+        <div className="responsive-grid-3" style={{ margin: "15px 0" }}>
           <div style={{ background: "#f0f4ff", padding: "12px", borderRadius: "8px", textAlign: "center" }}>
             <h4 style={{ color: "#1446A0", margin: "0 0 5px 0" }}>500+</h4>
             <small style={{ color: "#666" }}>Bus Operators</small>
@@ -376,7 +376,7 @@ function Footer() {
               borderRadius: "12px",
               maxWidth: "600px",
               width: "100%",
-              padding: "28px",
+              padding: "20px",
               boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
               position: "relative",
               maxHeight: "85vh",

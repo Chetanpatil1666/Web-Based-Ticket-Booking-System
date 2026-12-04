@@ -164,14 +164,9 @@ function Signup() {
       }}
     >
       <div
+        className="auth-card"
         style={{
-          width: "100%",
           maxWidth: "460px",
-          backgroundColor: "#ffffff",
-          borderRadius: "18px",
-          boxShadow: "0 16px 40px rgba(13, 47, 108, 0.12)",
-          border: "1px solid #e2e8f0",
-          padding: "35px 30px",
         }}
       >
         {/* Brand Header */}
@@ -407,7 +402,7 @@ function Signup() {
             >
               Gender (For Berth Protection &amp; Seat Color Coding)
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            <div className="responsive-grid-2">
               <button
                 type="button"
                 onClick={() => handleGenderSelect("male")}

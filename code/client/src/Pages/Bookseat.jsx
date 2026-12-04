@@ -388,6 +388,10 @@ function Bookseat() {
                     </div>
                   </div>
 
+                  <div className={styles.mobileSwipeHint}>
+                    &larr; Swipe coach horizontally to view all berths &rarr;
+                  </div>
+
                   <div className={styles.busInterior}>
                     <div className={styles.frontCabinSide} title="Driver Cabin (Front)">
                       <GiSteeringWheel style={{ fontSize: "24px", color: "#1446a0" }} />
@@ -424,6 +428,10 @@ function Bookseat() {
                     <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b" }}>
                       Upper Tier Ladder at Front
                     </span>
+                  </div>
+
+                  <div className={styles.mobileSwipeHint}>
+                    &larr; Swipe coach horizontally to view all seats &rarr;
                   </div>
 
                   <div className={styles.busInterior}>
@@ -464,6 +472,10 @@ function Bookseat() {
                     <GiSteeringWheel style={{ fontSize: "20px", color: "#475569" }} />
                     <span>Front &rarr; Rear</span>
                   </div>
+                </div>
+
+                <div className={styles.mobileSwipeHint}>
+                  &larr; Swipe coach horizontally to view all 40 seats &rarr;
                 </div>
 
                 <div className={styles.busInterior}>

@@ -13,6 +13,12 @@
   box-sizing: border-box;
   font-family: inherit;
   outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.seat-available:active,
+.seat-selected:active {
+  transform: scale(0.96);
 }
 
 /* Berth Pillow on left side (standard for Indian bus sleeper berths) */

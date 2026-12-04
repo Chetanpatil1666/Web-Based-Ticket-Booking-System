@@ -169,6 +169,7 @@ function SelectBus() {
   const [aiFilter, setAiFilter] = useState("all");
   const [activeTabByBus, setActiveTabByBus] = useState({});
   const [sortBy, setSortBy] = useState("smart");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -281,21 +282,31 @@ function SelectBus() {
   return (
     <>
       <div className={styles.main}>
-          {/* Left Sidebar Filters */}
+          {/* Left Sidebar Filters (Collapsible on Mobile, Always Open on Desktop) */}
           <div className={styles.filter}>
-            <h5
-              style={{
-                textAlign: "left",
-                marginLeft: "25px",
-                fontWeight: "800",
-                color: "#1446a0",
-              }}
+            <button
+              type="button"
+              className={styles.mobileFilterToggle}
+              onClick={() => setShowMobileFilters((prev) => !prev)}
             >
-              FILTERS
-            </h5>
-            <hr />
-            <Filters />
-            <hr />
+              <span>⚙️ Filters (Bus Type &amp; Timings)</span>
+              <span>{showMobileFilters ? "Hide ▲" : "Show ▼"}</span>
+            </button>
+            <div className={showMobileFilters ? "" : styles.filterCollapsedMobile}>
+              <h5
+                style={{
+                  textAlign: "left",
+                  marginLeft: "14px",
+                  fontWeight: "800",
+                  color: "#1446a0",
+                }}
+              >
+                FILTERS
+              </h5>
+              <hr />
+              <Filters />
+              <hr />
+            </div>
           </div>
 
           {/* Right Bus Results Area */}
@@ -585,6 +596,7 @@ function SelectBus() {
                 return (
                   <div
                     key={ele._id || idx}
+                    className={styles.busCard}
                     style={{
                       backgroundColor: "#ffffff",
                       borderRadius: "16px",
@@ -592,7 +604,6 @@ function SelectBus() {
                         ? "0 8px 30px rgba(99, 102, 241, 0.14)"
                         : "0 4px 16px rgba(0,0,0,0.06)",
                       border: isTopPick ? "2px solid #818cf8" : "1px solid #e2e8f0",
-                      padding: "22px 24px 16px 24px",
                       width: "100%",
                       display: "flex",
                       flexDirection: "column",
@@ -732,21 +743,10 @@ function SelectBus() {
                     </div>
 
                     {/* Journey Timeline Strip */}
-                    <div
-                      style={{
-                        backgroundColor: "#f8fafc",
-                        borderRadius: "12px",
-                        padding: "14px 20px",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        border: "1px solid #e2e8f0",
-                        gap: "10px",
-                      }}
-                    >
+                    <div className={styles.journeyStrip}>
                       {/* Departure */}
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: "22px", fontWeight: "900", color: "#1e293b", letterSpacing: "-0.5px" }}>
+                      <div style={{ flex: 1, minWidth: "85px" }}>
+                        <div style={{ fontSize: "20px", fontWeight: "900", color: "#1e293b", letterSpacing: "-0.5px" }}>
                           {formatTime(ele.departure)}
                         </div>
                         <div style={{ fontSize: "14px", fontWeight: "800", color: "#1446a0", marginTop: "2px" }}>
@@ -758,7 +758,7 @@ function SelectBus() {
                       </div>
 
                       {/* Travel Duration & Route Visualizer */}
-                      <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", minWidth: "150px" }}>
+                      <div className={styles.durationCol}>
                         <span
                           style={{
                             backgroundColor: "#ffffff",
@@ -1169,7 +1169,7 @@ function SelectBus() {
                         <strong style={{ color: "#b91c1c", fontSize: "13px", display: "block", marginBottom: "8px" }}>
                           🛡️ Transparent Cancellation &amp; Refund Policy:
                         </strong>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                        <div className="responsive-grid-2">
                           <div style={{ backgroundColor: "#ffffff", padding: "8px 12px", borderRadius: "6px", border: "1px solid #e2e8f0" }}>
                             <strong>Between 0 - 6 Hours before:</strong> No refund
                           </div>
@@ -1216,16 +1216,7 @@ function SelectBus() {
                     )}
 
                     {/* Price, Discount & CTA Button Footer */}
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        borderTop: "1.5px dashed #e2e8f0",
-                        paddingTop: "14px",
-                        marginTop: "2px",
-                      }}
-                    >
+                    <div className={styles.busCardFooter}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: "10px" }}>
                         <div>
                           <small style={{ color: "#64748b", fontSize: "11px", fontWeight: "700", textTransform: "uppercase", display: "block" }}>

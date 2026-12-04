@@ -32,9 +32,71 @@
   border-bottom: 2px solid white;
 }
 
+/* Navbar responsive spacing (preserves desktop margin-left: 30px, clears it on mobile drawer) */
+.bb-nav-list {
+  margin-left: 30px;
+  gap: 8px;
+}
+
+.bb-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bb-swap-wrap {
+  text-align: center;
+  padding-top: 18px;
+}
+
+.bb-search-btn-wrap {
+  padding-top: 18px;
+}
+
+.bb-search-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(13, 47, 108, 0.18);
+  padding: 24px 28px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+@media (max-width: 991px) {
+  .bb-nav-list {
+    margin-left: 0 !important;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 6px;
+  }
+
+  .bb-nav-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
 @media (max-width: 900px) {
   .search-grid-container {
     grid-template-columns: 1fr !important;
+  }
+
+  .bb-swap-wrap {
+    padding-top: 2px !important;
+  }
+
+  .bb-search-btn-wrap {
+    padding-top: 6px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .bb-search-card {
+    padding: 16px 14px;
+    border-radius: 14px;
   }
 }
 

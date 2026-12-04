@@ -296,6 +296,58 @@
   justify-content: flex-end;
   gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+.classic-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Mobile & Tablet Responsiveness (does not affect desktop or @media print) */
+@media screen and (max-width: 768px) {
+  .classic-bottom-split {
+    grid-template-columns: 1fr;
+  }
+
+  .classic-terms-box {
+    border-left: none;
+    border-right: none;
+  }
+
+  .classic-label {
+    white-space: normal;
+  }
+
+  .classic-meta-table,
+  .classic-traveller-table {
+    min-width: 520px;
+  }
+
+  .ticket-watermark {
+    font-size: 46px;
+    padding: 8px 24px;
+  }
+
+  .classic-ticket-title {
+    font-size: 26px;
+  }
+
+  .classic-mybillbook-banner {
+    flex-wrap: wrap;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .classic-action-bar {
+    justify-content: stretch;
+  }
+
+  .classic-action-bar button {
+    flex: 1 1 160px;
+    justify-content: center;
+  }
 }
 
 /* Print Optimization */

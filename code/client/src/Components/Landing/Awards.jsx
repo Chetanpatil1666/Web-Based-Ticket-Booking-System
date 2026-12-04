@@ -10,7 +10,7 @@ const Awards = () => {
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-evenly",
-              height: "200px",
+              minHeight: "170px",
               alignItems: "center",
             }}
           >

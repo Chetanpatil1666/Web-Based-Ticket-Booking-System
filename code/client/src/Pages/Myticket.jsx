@@ -424,7 +424,7 @@ function Myticket() {
         </div>
       ) : (
         /* Grid of Ultra-Professional Genuine Boarding Pass Ticket Cards */
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: "24px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 360px), 1fr))", gap: "20px" }}>
           {displayedTickets.map((ele, idx) => {
             const rawOperator = ele.busDetails?.name || ele.busDetails?.companyname || "Orange Travels Gold Class";
             const operatorName = cleanOperatorName(rawOperator);
@@ -591,19 +591,20 @@ function Myticket() {
                 {/* 2. Journey Timeline Bar (RedBus / IntrCity Classic Style) */}
                 <div
                   style={{
-                    margin: "12px 18px 10px 18px",
+                    margin: "12px 14px 10px 14px",
                     backgroundColor: "#f8fafc",
                     borderRadius: "12px",
-                    padding: "14px 18px",
+                    padding: "12px 14px",
                     border: "1.5px solid #e2e8f0",
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
                     gap: "10px",
                   }}
                 >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: "20px", fontWeight: "900", color: "#0f172a" }}>
+                  <div style={{ flex: 1, minWidth: "80px" }}>
+                    <div style={{ fontSize: "19px", fontWeight: "900", color: "#0f172a" }}>
                       {depTime}
                     </div>
                     <div style={{ fontSize: "14px", fontWeight: "900", color: "#1446a0", marginTop: "2px" }}>
@@ -614,7 +615,7 @@ function Myticket() {
                     </small>
                   </div>
 
-                  <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", minWidth: "120px" }}>
+                  <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", minWidth: "90px" }}>
                     <span
                       style={{
                         backgroundColor: "#ffffff",
@@ -1015,7 +1016,7 @@ function Myticket() {
                 </div>
 
                 {/* Weather Forecast Grid */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "12.5px" }}>
+                <div className="responsive-grid-2" style={{ fontSize: "12.5px" }}>
                   <div style={{ backgroundColor: "#f8fafc", padding: "10px 14px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
                     <strong style={{ color: "#1e40af", display: "block", marginBottom: "4px" }}>Departure Weather</strong>
                     <span style={{ color: "#334155" }}>{journeyAssistantData.departureWeather}</span>
@@ -1208,11 +1209,11 @@ function Myticket() {
                 </div>
 
                 {/* Action Buttons */}
-                <div style={{ display: "flex", gap: "10px" }}>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                   <button
                     onClick={() => setCancellationModal(null)}
                     style={{
-                      flex: 1,
+                      flex: "1 1 180px",
                       backgroundColor: "#f1f5f9",
                       color: "#334155",
                       border: "1px solid #cbd5e1",
@@ -1230,7 +1231,7 @@ function Myticket() {
                     onClick={() => handleConfirmCancellation(cancellationModal)}
                     disabled={isCancelling}
                     style={{
-                      flex: 1.2,
+                      flex: "1.2 1 180px",
                       backgroundColor: "#dc2626",
                       color: "#ffffff",
                       border: "none",

@@ -88,7 +88,7 @@ function MiniAI() {
           ...prev,
           {
             sender: "ai",
-            text: "⚠️ Unable to connect to BlueBot AI right now. Please make sure the backend server is running on port 8080.",
+            text: "⚠️ Unable to connect to BlueBot AI right now. Please check your connection or verify the backend server is reachable.",
             thinking: `Connection error: Failed to reach ${API_BASE_URL}/ai/chat.`,
           },
         ]);
@@ -177,25 +177,7 @@ function MiniAI() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          style={{
-            position: "fixed",
-            bottom: "25px",
-            right: "25px",
-            zIndex: 9999,
-            background: "linear-gradient(135deg, #1446A0 0%, #0d2f6c 100%)",
-            color: "white",
-            border: "none",
-            borderRadius: "50px",
-            padding: "12px 22px",
-            boxShadow: "0 8px 24px rgba(20, 70, 160, 0.4)",
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            gap: "9px",
-            fontSize: "14px",
-            fontWeight: "800",
-            transition: "all 0.2s ease",
-          }}
+          className="bluebot-trigger"
           onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.05)")}
           onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
           title="Ask BlueBot AI Assistant"
@@ -218,24 +200,7 @@ function MiniAI() {
       {/* Modern AI Chat Window */}
       {isOpen && (
         <div
-          className="chat-window-anim"
-          style={{
-            position: "fixed",
-            bottom: "25px",
-            right: "25px",
-            width: isExpanded ? "460px" : "380px",
-            maxHeight: "600px",
-            height: "84vh",
-            backgroundColor: "#ffffff",
-            borderRadius: "16px",
-            boxShadow: "0 12px 48px rgba(0, 0, 0, 0.22)",
-            zIndex: 10000,
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            border: "1px solid #e2e8f0",
-            transition: "width 0.2s ease",
-          }}
+          className={`chat-window-anim bluebot-window ${isExpanded ? "expanded" : ""}`}
         >
           {/* Header */}
           <div
@@ -291,6 +256,7 @@ function MiniAI() {
 
               {/* Expand / Shrink Toggle */}
               <button
+                className="bluebot-expand-btn"
                 onClick={() => setIsExpanded(!isExpanded)}
                 style={{
                   background: "transparent",

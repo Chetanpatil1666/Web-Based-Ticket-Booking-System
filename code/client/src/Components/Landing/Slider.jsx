@@ -335,16 +335,8 @@ function Slider() {
       </div>
 
       {/* ================= SEARCH CARD (ELEVATED FLOATING) ================= */}
-      <div style={{ maxWidth: "1140px", margin: "-55px auto 0 auto", padding: "0 15px", position: "relative", zIndex: 10 }}>
-        <div
-          style={{
-            backgroundColor: "#ffffff",
-            borderRadius: "18px",
-            boxShadow: "0 16px 40px rgba(13, 47, 108, 0.18)",
-            padding: "24px 28px",
-            border: "1px solid rgba(226, 232, 240, 0.9)",
-          }}
-        >
+      <div style={{ maxWidth: "1140px", margin: "-55px auto 0 auto", padding: "0 12px", position: "relative", zIndex: 10 }}>
+        <div className="bb-search-card">
           <div
             style={{
               display: "grid",
@@ -438,7 +430,7 @@ function Slider() {
             </div>
 
             {/* SWAP BUTTON */}
-            <div style={{ textAlign: "center", paddingTop: "18px" }}>
+            <div className="bb-swap-wrap">
               <button
                 type="button"
                 onClick={handleSwap}
@@ -627,7 +619,7 @@ function Slider() {
             </div>
 
             {/* 4. SEARCH BUTTON */}
-            <div style={{ paddingTop: "18px" }}>
+            <div className="bb-search-btn-wrap">
               <button
                 type="button"
                 onClick={handleclicked}
@@ -748,7 +740,7 @@ function Slider() {
               </span>
             </div>
 
-            <form onSubmit={handleNlpSearch} style={{ display: "flex", gap: "8px" }}>
+            <form onSubmit={handleNlpSearch} style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <input
                 type="text"
                 className="form-control"
@@ -756,6 +748,7 @@ function Slider() {
                 value={nlpQuery}
                 onChange={(e) => setNlpQuery(e.target.value)}
                 style={{
+                  flex: "1 1 220px",
                   fontSize: "14px",
                   borderRadius: "8px",
                   border: "1.5px solid #93c5fd",
@@ -767,11 +760,13 @@ function Slider() {
                 type="submit"
                 disabled={nlpLoading}
                 style={{
+                  flex: "0 1 auto",
+                  minHeight: "42px",
                   background: "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
                   color: "#ffffff",
                   border: "none",
                   borderRadius: "8px",
-                  padding: "0 22px",
+                  padding: "10px 22px",
                   fontWeight: "700",
                   fontSize: "13px",
                   cursor: "pointer",
@@ -1290,7 +1285,7 @@ function Slider() {
             </p>
 
             {/* Visual Legend Showcase */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
+            <div className="responsive-grid-2" style={{ gap: "12px", marginBottom: "20px" }}>
               {/* Pink Female Card */}
               <div
                 style={{
@@ -1496,7 +1491,7 @@ function Slider() {
 
             {/* PNR Search Form */}
             <form onSubmit={handlePnrSearch} style={{ marginBottom: "20px" }}>
-              <div style={{ display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <input
                   type="text"
                   className="form-control"
@@ -1504,6 +1499,7 @@ function Slider() {
                   value={pnrInput}
                   onChange={(e) => setPnrInput(e.target.value.toUpperCase())}
                   style={{
+                    flex: "1 1 200px",
                     fontSize: "15px",
                     fontWeight: "700",
                     padding: "12px 14px",
@@ -1515,11 +1511,12 @@ function Slider() {
                   type="submit"
                   disabled={pnrLoading}
                   style={{
+                    minHeight: "44px",
                     backgroundColor: "#1446a0",
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "10px",
-                    padding: "0 22px",
+                    padding: "10px 22px",
                     fontWeight: "700",
                     fontSize: "14px",
                     cursor: "pointer",
@@ -1582,7 +1579,7 @@ function Slider() {
                   </span>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", fontSize: "13px", marginBottom: "12px" }}>
+                <div className="responsive-grid-2" style={{ gap: "10px", fontSize: "13px", marginBottom: "12px" }}>
                   <div>
                     <span style={{ color: "#64748b" }}>Route:</span>
                     <br />

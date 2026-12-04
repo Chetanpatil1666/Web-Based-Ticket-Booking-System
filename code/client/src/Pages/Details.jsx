@@ -475,13 +475,14 @@ function Details() {
                     />
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+                  <div className="responsive-grid-2">
                     <div>
                       <label className="form-label" style={{ fontWeight: "600", fontSize: "12px", color: "#333" }}>
                         Age
                       </label>
                       <input
                         type="number"
+                        inputMode="numeric"
                         className="form-control"
                         value={p.age}
                         onChange={(e) => handlePassengerChange(idx, "age", e.target.value)}
@@ -585,11 +586,11 @@ function Details() {
               marginBottom: "20px",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px", flexWrap: "wrap", gap: "6px" }}>
               <strong style={{ color: "#1446a0", fontSize: "16px" }}>{busDetails?.companyname || "Express Bus"}</strong>
               <span style={{ color: "#1e293b", fontWeight: "600" }}>{busDetails?.from || "Mumbai"} &rarr; {busDetails?.to || "Pune"}</span>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#64748b", marginBottom: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "#64748b", marginBottom: "8px", flexWrap: "wrap", gap: "6px" }}>
               <span>📅 Journey Date: <strong>{date}</strong></span>
               <span>⏰ Dep: <strong>{formatTime(busDetails?.departure || "08:00")}</strong></span>
             </div>
@@ -637,6 +638,8 @@ function Details() {
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "6px",
                         fontSize: "13px",
                         padding: "6px 10px",
                         borderRadius: "6px",
@@ -741,7 +744,7 @@ function Details() {
                     onChange={(e) => setUpiId(e.target.value)}
                     style={{ fontSize: "14px" }}
                   />
-                  <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+                  <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
                     <span className="badge bg-light text-dark border">Google Pay</span>
                     <span className="badge bg-light text-dark border">PhonePe</span>
                     <span className="badge bg-light text-dark border">Paytm</span>
@@ -922,7 +925,8 @@ function Details() {
               marginBottom: "18px",
               display: "flex",
               alignItems: "center",
-              gap: "14px",
+              flexWrap: "wrap",
+              gap: "12px",
               boxShadow: "0 2px 8px rgba(34, 197, 94, 0.08)",
             }}
           >
@@ -1119,12 +1123,12 @@ function Details() {
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: "flex", gap: "12px", maxWidth: "820px", margin: "auto" }}>
+          <div style={{ display: "flex", gap: "12px", maxWidth: "820px", margin: "auto", flexWrap: "wrap" }}>
             <button
               className="btn btn-primary"
               onClick={() => navigate("/myticket")}
               style={{
-                flex: 1,
+                flex: "1 1 200px",
                 padding: "14px",
                 fontWeight: "700",
                 borderRadius: "10px",
@@ -1138,7 +1142,7 @@ function Details() {
               className="btn btn-outline-secondary"
               onClick={() => navigate("/")}
               style={{
-                flex: 1,
+                flex: "1 1 200px",
                 padding: "14px",
                 fontWeight: "700",
                 borderRadius: "10px",

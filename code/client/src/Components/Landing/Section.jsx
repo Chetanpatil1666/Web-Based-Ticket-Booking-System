@@ -33,7 +33,7 @@ function Section() {
             </div>
             <div className="col-xl-3 col-lg-3 col-md-6">
               <div>
-                <h4 style={{ visibility: "collapse" }}>Bus Hire Cities</h4>
+                <h4 className="d-none d-lg-block" style={{ visibility: "collapse" }}>Bus Hire Cities</h4>
                 <ul className="list-unstyled">
                   <li>
                     <p className="text-decoration-none">Bus Hire in Pune</p>
@@ -81,7 +81,7 @@ function Section() {
             </div>
             <div className="col-xl-3 col-lg-3 col-md-6">
               <div>
-                <h4 style={{ visibility: "collapse", marginBottom: "-30px" }}>
+                <h4 className="d-none d-lg-block" style={{ visibility: "collapse", marginBottom: "-30px" }}>
                   Tempo travellers in other cities
                 </h4>
                 <ul className="list-unstyled">

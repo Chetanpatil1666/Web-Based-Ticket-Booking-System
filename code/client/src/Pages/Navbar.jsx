@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { success } from "../Utils/notification";
 import Cookies from "js-cookie";
@@ -17,10 +18,20 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const token = useSelector((state) => state.auth?.data?.token) || Cookies.get("jwttoken");
-  const userEmail = Cookies.get("useremail") || Cookies.get("userid") || "Passenger";
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  const handleNavClick = (path) => {
+    setMenuOpen(false);
+    navigate(path);
+  };
 
   const handlelogout = () => {
+    setMenuOpen(false);
     Cookies.remove("jwttoken");
     Cookies.remove("userid");
     Cookies.remove("usergender");
@@ -45,10 +56,10 @@ const Navbar = () => {
       }}
       className="navbar navbar-expand-lg navbar-dark"
     >
-      <div className="container-fluid" style={{ maxWidth: "1240px", margin: "auto", padding: "0 20px" }}>
+      <div className="container-fluid" style={{ maxWidth: "1240px", margin: "auto", padding: "0 16px" }}>
         {/* Brand Logo */}
         <div
-          onClick={() => navigate("/")}
+          onClick={() => handleNavClick("/")}
           style={{
             display: "flex",
             alignItems: "center",
@@ -90,27 +101,26 @@ const Navbar = () => {
         <button
           className="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarContent"
+          onClick={() => setMenuOpen((prev) => !prev)}
           aria-controls="navbarContent"
-          aria-expanded="false"
+          aria-expanded={menuOpen}
           aria-label="Toggle navigation"
-          style={{ border: "1px solid rgba(255,255,255,0.2)", borderRadius: "8px" }}
+          style={{ border: "1px solid rgba(255,255,255,0.25)", borderRadius: "8px", padding: "6px 10px" }}
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
         {/* Links & User Actions */}
-        <div className="collapse navbar-collapse" id="navbarContent">
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0" style={{ marginLeft: "30px", gap: "8px" }}>
+        <div className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`} id="navbarContent">
+          <ul className="navbar-nav me-auto mb-2 mb-lg-0 bb-nav-list">
             <li className="nav-item">
               <span
-                onClick={() => navigate("/")}
+                onClick={() => handleNavClick("/")}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
-                  padding: "8px 16px",
+                  padding: "10px 16px",
                   borderRadius: "8px",
                   fontSize: "14px",
                   fontWeight: "600",
@@ -125,12 +135,12 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <span
-                onClick={() => navigate("/myticket")}
+                onClick={() => handleNavClick("/myticket")}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
-                  padding: "8px 16px",
+                  padding: "10px 16px",
                   borderRadius: "8px",
                   fontSize: "14px",
                   fontWeight: "600",
@@ -145,12 +155,12 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <span
-                onClick={() => navigate("/management")}
+                onClick={() => handleNavClick("/management")}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
-                  padding: "8px 16px",
+                  padding: "10px 16px",
                   borderRadius: "8px",
                   fontSize: "14px",
                   fontWeight: "700",
@@ -178,12 +188,15 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <span
-                onClick={() => window.dispatchEvent(new CustomEvent("open-footer-modal", { detail: { key: "about" } }))}
+                onClick={() => {
+                  setMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent("open-footer-modal", { detail: { key: "about" } }));
+                }}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
-                  padding: "8px 16px",
+                  padding: "10px 16px",
                   borderRadius: "8px",
                   fontSize: "14px",
                   fontWeight: "600",
@@ -198,12 +211,15 @@ const Navbar = () => {
             </li>
             <li className="nav-item">
               <span
-                onClick={() => window.dispatchEvent(new CustomEvent("open-footer-modal", { detail: { key: "faq" } }))}
+                onClick={() => {
+                  setMenuOpen(false);
+                  window.dispatchEvent(new CustomEvent("open-footer-modal", { detail: { key: "faq" } }));
+                }}
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: "7px",
-                  padding: "8px 16px",
+                  padding: "10px 16px",
                   borderRadius: "8px",
                   fontSize: "14px",
                   fontWeight: "600",
@@ -219,9 +235,9 @@ const Navbar = () => {
           </ul>
 
           {/* Right Action Bar */}
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <div className="bb-nav-actions">
             {token ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                 <div
                   style={{
                     display: "flex",
@@ -248,7 +264,7 @@ const Navbar = () => {
                     color: "#ffffff",
                     border: "none",
                     borderRadius: "8px",
-                    padding: "8px 16px",
+                    padding: "9px 16px",
                     fontSize: "13px",
                     fontWeight: "700",
                     cursor: "pointer",
@@ -261,7 +277,7 @@ const Navbar = () => {
               </div>
             ) : (
               <button
-                onClick={() => navigate("/signin")}
+                onClick={() => handleNavClick("/signin")}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -270,7 +286,7 @@ const Navbar = () => {
                   color: "#ffffff",
                   border: "none",
                   borderRadius: "8px",
-                  padding: "9px 20px",
+                  padding: "10px 20px",
                   fontSize: "14px",
                   fontWeight: "700",
                   cursor: "pointer",

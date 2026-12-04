@@ -67,14 +67,9 @@ function Signin() {
       }}
     >
       <div
+        className="auth-card"
         style={{
-          width: "100%",
           maxWidth: "440px",
-          backgroundColor: "#ffffff",
-          borderRadius: "18px",
-          boxShadow: "0 16px 40px rgba(13, 47, 108, 0.12)",
-          border: "1px solid #e2e8f0",
-          padding: "35px 30px",
         }}
       >
         {/* Brand Header */}

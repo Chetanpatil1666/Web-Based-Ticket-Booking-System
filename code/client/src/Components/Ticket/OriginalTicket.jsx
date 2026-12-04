@@ -249,7 +249,8 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
       </div>
 
       {/* 2. Metadata Grid Table (Matching Exact Template Rows) */}
-      <table className="classic-meta-table">
+      <div className="classic-table-scroll">
+        <table className="classic-meta-table">
         <tbody>
           {/* Row 1: Purple Header Row */}
           <tr>
@@ -378,8 +379,10 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
           </tr>
         </tbody>
       </table>
+      </div>
 
       {/* 3. Traveller Details Table (Exact 5 Columns Matching Image) */}
+      <div className="classic-table-scroll">
       <table className="classic-traveller-table">
         <thead>
           <tr>
@@ -454,6 +457,7 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
           </tr>
         </tbody>
       </table>
+      </div>
 
       {/* 4. Split Grid: Left = Payment Breakup, Right = Terms and Conditions */}
       <div className="classic-bottom-split">
@@ -738,14 +742,7 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
             </span>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "8px",
-              fontSize: "11.5px",
-            }}
-          >
+          <div className="responsive-grid-2" style={{ fontSize: "11.5px" }}>
             <div
               style={{
                 backgroundColor: "#ffffff",
