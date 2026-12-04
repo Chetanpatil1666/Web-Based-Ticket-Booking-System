@@ -479,8 +479,33 @@ router.post("/chat", async (req, res) => {
     // ----------------------------------------------------
     // M. DYNAMIC BUS SEARCH WITH SUB-FILTERS
     // ----------------------------------------------------
-    const allCities = await CityModel.find({}, "name");
-    const cityNames = allCities.map((c) => c.name);
+    let cityNames = [
+      "Mumbai",
+      "Pune",
+      "Delhi",
+      "Jaipur",
+      "Bengaluru",
+      "Hyderabad",
+      "Chennai",
+      "Ahmedabad",
+      "Surat",
+      "Goa",
+      "Jalgaon",
+      "Nagpur",
+      "Nashik",
+      "Indore",
+      "Kolkata",
+    ];
+    try {
+      if (mongoose.connection.readyState === 1) {
+        const allCities = await CityModel.find({}, "name");
+        if (allCities && allCities.length > 0) {
+          cityNames = allCities.map((c) => c.name);
+        }
+      }
+    } catch (dbErr) {
+      console.log("CityModel lookup fallback:", dbErr.message);
+    }
 
     let matchedFrom = null;
     let matchedTo = null;
@@ -508,7 +533,14 @@ router.post("/chat", async (req, res) => {
     if (matchedFrom && matchedTo) {
       const fromRegex = new RegExp(`^${escapeRegex(matchedFrom)}$`, "i");
       const toRegex = new RegExp(`^${escapeRegex(matchedTo)}$`, "i");
-      let buses = await BusModel.find({ from: fromRegex, to: toRegex });
+      let buses = [];
+      try {
+        if (mongoose.connection.readyState === 1) {
+          buses = await BusModel.find({ from: fromRegex, to: toRegex });
+        }
+      } catch (busErr) {
+        console.log("BusModel lookup fallback:", busErr.message);
+      }
 
       if (buses.length > 0) {
         let filtered = [...buses];

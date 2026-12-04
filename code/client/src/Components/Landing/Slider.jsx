@@ -5,6 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { error, success } from "../../Utils/notification";
 import { formatTime } from "../../Utils/converObject";
 import {
+  findLocalBookingByPnr,
+  formatLocalBookingForPnrModal,
+  parseNlpRouteFallback,
+} from "../../Utils/aiFallback";
+import {
   FaBus,
   FaMapMarkerAlt,
   FaCalendarAlt,
@@ -62,16 +67,27 @@ function Slider() {
     }
     setNlpLoading(true);
     try {
-      const res = await axios.post(`${API_BASE_URL}/ai/nlp-search`, { query });
+      const res = await axios.post(`${API_BASE_URL}/ai/nlp-search`, { query }, { timeout: 4000 });
       if (res.data?.searchUrl) {
         success(`🤖 ${res.data.explanation || "AI successfully routed your journey!"}`);
         navigate(res.data.searchUrl);
+        return;
+      }
+      const fallback = parseNlpRouteFallback(query);
+      if (fallback) {
+        success(`🤖 ${fallback.explanation}`);
+        navigate(fallback.searchUrl);
       } else {
-        error("Could not recognize cities. Please check spelling.");
+        error("Could not recognize cities. Please enter From and To cities (e.g. 'Delhi to Jaipur').");
       }
     } catch (err) {
-      console.error("NLP Search error:", err);
-      error("AI search is currently busy. Please use the standard search form.");
+      const fallback = parseNlpRouteFallback(query);
+      if (fallback) {
+        success(`🤖 ${fallback.explanation}`);
+        navigate(fallback.searchUrl);
+      } else {
+        error("Please include both origin and destination cities (e.g. 'Mumbai to Pune').");
+      }
     } finally {
       setNlpLoading(false);
     }
@@ -230,19 +246,30 @@ function Slider() {
     setPnrResult(null);
 
     try {
-      const res = await axios.get(`${API_BASE_URL}/order/ticket/${encodeURIComponent(query)}`);
+      const res = await axios.get(`${API_BASE_URL}/order/ticket/${encodeURIComponent(query)}`, { timeout: 4500 });
       if (res.data?.ticket) {
         setPnrResult(res.data.ticket);
         success("Booking details found!");
       } else {
-        setPnrError("No confirmed booking found for this PNR. Please check and try again.");
+        const localMatch = findLocalBookingByPnr(query);
+        if (localMatch) {
+          setPnrResult(formatLocalBookingForPnrModal(localMatch));
+          success("Booking details found!");
+        } else {
+          setPnrError("No confirmed booking found for this PNR. Please check and try again.");
+        }
       }
     } catch (err) {
-      console.error("PNR lookup error:", err);
-      setPnrError(
-        err.response?.data?.error ||
-          "Unable to find booking with this PNR. Please verify the code or check My Tickets."
-      );
+      const localMatch = findLocalBookingByPnr(query);
+      if (localMatch) {
+        setPnrResult(formatLocalBookingForPnrModal(localMatch));
+        success("Booking details found!");
+      } else {
+        setPnrError(
+          err.response?.data?.error ||
+            "Unable to find booking with this PNR. Please verify the code or check My Tickets."
+        );
+      }
     } finally {
       setPnrLoading(false);
     }

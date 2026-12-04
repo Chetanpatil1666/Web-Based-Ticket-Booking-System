@@ -9,7 +9,7 @@ let connect = async () => {
     process.env.DATABASE_URL;
 
   if (primaryUri) {
-    return mongoose.connect(primaryUri);
+    return mongoose.connect(primaryUri, { serverSelectionTimeoutMS: 5000 });
   }
 
   // Cloud fallback: MongoDB Atlas cluster
@@ -18,7 +18,7 @@ let connect = async () => {
 
   if (process.env.NODE_ENV === "production") {
     console.log("Connecting to production MongoDB Atlas...");
-    return mongoose.connect(atlasUri);
+    return mongoose.connect(atlasUri, { serverSelectionTimeoutMS: 5000 });
   }
 
   try {

@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { API_BASE_URL } from "../../config/api";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { generateLocalBlueBotReply } from "../../Utils/aiFallback";
 import "./MiniAI.css";
 
 function MiniAI() {
@@ -32,6 +33,52 @@ function MiniAI() {
     }
   }, [messages, loading, isOpen]);
 
+  const handleSend = useCallback(async (textToSend) => {
+    const query = (textToSend !== undefined ? textToSend : input).trim();
+    if (!query) return;
+
+    const userMsg = { sender: "user", text: query };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setLoading(true);
+
+    try {
+      const res = await axios.post(
+        `${API_BASE_URL}/ai/chat`,
+        { message: query },
+        { timeout: 4500 }
+      );
+      if (res.data && typeof res.data.reply === "string" && res.data.reply.trim()) {
+        const aiReply = res.data.reply;
+        const thinkingText =
+          res.data.thinking || "Analyzed your request against verified system data.";
+        setTimeout(() => {
+          setMessages((prev) => [
+            ...prev,
+            { sender: "ai", text: aiReply, thinking: thinkingText },
+          ]);
+          setLoading(false);
+        }, 250);
+        return;
+      }
+      throw new Error("Non-JSON response from AI endpoint");
+    } catch (err) {
+      // Seamless local AI fallback when backend server is isolated or offline
+      const localResult = generateLocalBlueBotReply(query);
+      setTimeout(() => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            sender: "ai",
+            text: localResult.reply,
+            thinking: localResult.thinking,
+          },
+        ]);
+        setLoading(false);
+      }, 250);
+    }
+  }, [input]);
+
   useEffect(() => {
     const handleOpenBlueBot = (e) => {
       setIsOpen(true);
@@ -41,7 +88,7 @@ function MiniAI() {
     };
     window.addEventListener("open-bluebot", handleOpenBlueBot);
     return () => window.removeEventListener("open-bluebot", handleOpenBlueBot);
-  }, []);
+  }, [handleSend]);
 
   const toggleThinking = (index) => {
     setOpenThinking((prev) => ({
@@ -53,48 +100,6 @@ function MiniAI() {
   const handleClearChat = () => {
     setMessages([initialGreeting]);
     setOpenThinking({});
-  };
-
-  const handleSend = async (textToSend) => {
-    const query = textToSend || input;
-    if (!query.trim()) return;
-
-    const userMsg = { sender: "user", text: query };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
-
-    try {
-      const res = await axios.post(`${API_BASE_URL}/ai/chat`, { message: query });
-      const aiReply = res.data?.reply || "I couldn't process that right now. Please try again!";
-      const thinkingText = res.data?.thinking || "Analyzed your request against verified system data.";
-
-      // Small natural delay so the thinking state is felt cleanly
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: "ai",
-            text: aiReply,
-            thinking: thinkingText,
-          },
-        ]);
-        setLoading(false);
-      }, 400);
-    } catch (err) {
-      console.error("AI Chat error:", err);
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: "ai",
-            text: "⚠️ Unable to connect to BlueBot AI right now. Please check your connection or verify the backend server is reachable.",
-            thinking: `Connection error: Failed to reach ${API_BASE_URL}/ai/chat.`,
-          },
-        ]);
-        setLoading(false);
-      }, 300);
-    }
   };
 
   const handleKeyPress = (e) => {
