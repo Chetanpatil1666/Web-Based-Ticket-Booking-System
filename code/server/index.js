@@ -1,4 +1,9 @@
 require("dotenv").config();
+// Polyfill SlowBuffer for Node.js 24/25+ (used by jsonwebtoken -> jwa -> buffer-equal-constant-time)
+const bufferModule = require("buffer");
+if (!bufferModule.SlowBuffer) {
+  bufferModule.SlowBuffer = bufferModule.Buffer;
+}
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
