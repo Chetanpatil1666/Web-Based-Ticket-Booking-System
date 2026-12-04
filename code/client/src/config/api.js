@@ -1,19 +1,34 @@
-// Central API base URL configured for unified deployment, local laptop dev, and mobile LAN testing.
-// - On mobile over Wi-Fi (e.g. http://192.168.x.x:3000), "localhost" would point to the phone itself.
-//   Resolving from window.location.hostname ensures port 3000 dev traffic routes to the host machine's port 8080.
-// - In unified production (Vercel or Render), requests route directly to window.location.origin.
+// Central API base URL configured for local laptop dev, mobile LAN testing, and deployed hosts.
+// - Explicit REACT_APP_API_URL always wins (for split frontend/backend deployments).
+// - On CRA dev / LAN (port 3000), route requests to port 8080 on the same host/LAN IP so phones work too.
+// - On static-only Vercel frontend mirrors (e.g. *-mz4.vercel.app), route API calls to the deployed backend.
+// - On unified production deployments (Vercel fullstack or Render), requests route directly to window.location.origin.
+const DEPLOYED_BACKEND_URL = "https://web-based-ticket-booking-system.vercel.app";
+
 function resolveApiBaseUrl() {
   const envUrl = process.env.REACT_APP_API_URL;
   if (envUrl && envUrl.trim()) {
-    return envUrl.trim().replace(/\/+$/, "");
+    return envUrl.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
   }
 
   if (typeof window !== "undefined") {
-    if (window.location.port === "3000") {
-      return `${window.location.protocol}//${window.location.hostname}:8080`;
+    const { protocol, hostname, port, origin } = window.location;
+
+    if (port === "3000") {
+      return `${protocol}//${hostname}:8080`;
     }
-    if (window.location.origin) {
-      return window.location.origin.replace(/\/+$/, "");
+
+    // Frontend-only Vercel deployments (code/client root) do not host Express routes; route to the live API host.
+    if (
+      hostname &&
+      (hostname.includes("web-based-ticket-booking-system-mz4") ||
+        hostname.includes("web-based-ticket-booking-system-lbk9"))
+    ) {
+      return DEPLOYED_BACKEND_URL;
+    }
+
+    if (origin) {
+      return origin.replace(/\/+$/, "");
     }
   }
 

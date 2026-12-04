@@ -2,14 +2,90 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { API_BASE_URL } from "../../config/api";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { generateLocalBlueBotReply } from "../../Utils/aiFallback";
 import "./MiniAI.css";
+
+function classifyBlueBotError(err, endpointUrl) {
+  if (!API_BASE_URL || !/^https?:\/\//i.test(API_BASE_URL)) {
+    return {
+      text: "⚠️ **Configuration Error:** The backend API URL is not configured properly (`REACT_APP_API_URL`). Please configure your backend URL and reload the page.",
+      thinking: "Missing or invalid API_BASE_URL configuration prevented contacting the BlueBot endpoint.",
+    };
+  }
+
+  if (err?.isInvalidResponse) {
+    return {
+      text: `⚠️ **Invalid API Response:** The endpoint (${endpointUrl}) did not return a valid BlueBot JSON reply.\n\nMake sure the Express backend is handling \`/ai/chat\` routes instead of serving static HTML.`,
+      thinking: `Invalid API response received from ${endpointUrl}. Missing expected 'reply' string or received HTML.`,
+    };
+  }
+
+  if (err?.code === "ECONNABORTED" || /timeout/i.test(err?.message || "")) {
+    return {
+      text: "⏱️ **Request Timed Out:** The BlueBot backend took too long to respond (over 10 seconds).\n\nIf the backend just woke up, tap **Retry** below to resend your message.",
+      thinking: `Axios timeout after 10000ms calling ${endpointUrl}.`,
+    };
+  }
+
+  const status = err?.response?.status;
+  const serverErrMsg =
+    typeof err?.response?.data?.error === "string"
+      ? err.response.data.error
+      : typeof err?.response?.data?.message === "string"
+      ? err.response.data.message
+      : null;
+
+  if (status === 401 || status === 403) {
+    return {
+      text: `🔒 **Unauthorized (${status}):** ${serverErrMsg || "Your request is not authorized to access BlueBot AI. Please sign in and try again."}`,
+      thinking: `Backend rejected request with HTTP ${status}.`,
+    };
+  }
+
+  if (status === 404 || status === 405 || status === 501) {
+    return {
+      text: `🔧 **BlueBot Endpoint Not Available (${status}):** Could not find \`POST /ai/chat\` at ${endpointUrl}.\n\nEnsure your Express server is updated or \`REACT_APP_API_URL\` points to the live API server.`,
+      thinking: `HTTP ${status} from ${endpointUrl} indicates missing backend route or static-only host.`,
+    };
+  }
+
+  if (status === 503) {
+    return {
+      text: `🚧 **AI Service Temporarily Unavailable (503):** ${serverErrMsg || "The backend database or AI service is warming up. Please tap Retry in a moment."}`,
+      thinking: `Backend responded HTTP 503 Service Unavailable.`,
+    };
+  }
+
+  if (status >= 500) {
+    return {
+      text: `🛠️ **Backend Server Error (${status}):** ${serverErrMsg || "The server encountered an internal error while processing your message. Please try again."}`,
+      thinking: `HTTP ${status} error returned by ${endpointUrl}.`,
+    };
+  }
+
+  if (status >= 400) {
+    return {
+      text: `⚠️ **Request Error (${status}):** ${serverErrMsg || "The backend could not process that message format."}`,
+      thinking: `Client request rejected with HTTP ${status}.`,
+    };
+  }
+
+  const hostHint =
+    typeof window !== "undefined" && window.location.hostname === "localhost"
+      ? "Run `cd code/server && npm start` (Port 8080) and verify MongoDB is accessible."
+      : `Verify the backend at ${API_BASE_URL} is running, reachable over your network, and allows CORS.`;
+
+  return {
+    text: `🔌 **Server Is Not Reachable:** Could not connect to BlueBot backend at \`${endpointUrl}\`.\n\n💡 **How to fix:** ${hostHint}`,
+    thinking: `Network connection failure (${err?.code || "ERR_NETWORK"}) contacting ${endpointUrl}.`,
+  };
+}
 
 function MiniAI() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [connectionOk, setConnectionOk] = useState(true);
   const [openThinking, setOpenThinking] = useState({});
 
   const initialGreeting = {
@@ -21,6 +97,8 @@ function MiniAI() {
   const [messages, setMessages] = useState([initialGreeting]);
 
   const messagesEndRef = useRef(null);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
   const navigate = useNavigate();
 
   const scrollToBottom = () => {
@@ -34,50 +112,79 @@ function MiniAI() {
   }, [messages, loading, isOpen]);
 
   const handleSend = useCallback(async (textToSend) => {
+    if (loading) return;
     const query = (textToSend !== undefined ? textToSend : input).trim();
     if (!query) return;
 
+    const endpointUrl = `${API_BASE_URL}/ai/chat`;
+
+    const history = messagesRef.current
+      .filter((m) => !m.isError)
+      .slice(-6)
+      .map((m) => ({ sender: m.sender, text: m.text }));
+
     const userMsg = { sender: "user", text: query };
     setMessages((prev) => [...prev, userMsg]);
-    setInput("");
+    if (textToSend === undefined) {
+      setInput("");
+    }
     setLoading(true);
 
     try {
-      const res = await axios.post(
-        `${API_BASE_URL}/ai/chat`,
-        { message: query },
-        { timeout: 4500 }
-      );
-      if (res.data && typeof res.data.reply === "string" && res.data.reply.trim()) {
-        const aiReply = res.data.reply;
-        const thinkingText =
-          res.data.thinking || "Analyzed your request against verified system data.";
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            { sender: "ai", text: aiReply, thinking: thinkingText },
-          ]);
-          setLoading(false);
-        }, 250);
-        return;
+      if (!API_BASE_URL || !/^https?:\/\//i.test(API_BASE_URL)) {
+        throw new Error("Missing or invalid API_BASE_URL");
       }
-      throw new Error("Non-JSON response from AI endpoint");
-    } catch (err) {
-      // Seamless local AI fallback when backend server is isolated or offline
-      const localResult = generateLocalBlueBotReply(query);
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            sender: "ai",
-            text: localResult.reply,
-            thinking: localResult.thinking,
+
+      const res = await axios.post(
+        endpointUrl,
+        { message: query, history },
+        {
+          timeout: 10000,
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
           },
-        ]);
-        setLoading(false);
-      }, 250);
+        }
+      );
+
+      const contentType = String(res.headers?.["content-type"] || "").toLowerCase();
+      if (
+        contentType.includes("text/html") ||
+        !res.data ||
+        typeof res.data.reply !== "string" ||
+        !res.data.reply.trim()
+      ) {
+        const invalidErr = new Error("Invalid non-JSON response from BlueBot API");
+        invalidErr.isInvalidResponse = true;
+        throw invalidErr;
+      }
+
+      const aiReply = res.data.reply;
+      const thinkingText =
+        res.data.thinking || "Processed your request via live BlueBot AI backend.";
+
+      setConnectionOk(true);
+      setMessages((prev) => [
+        ...prev,
+        { sender: "ai", text: aiReply, thinking: thinkingText },
+      ]);
+    } catch (err) {
+      setConnectionOk(false);
+      const classified = classifyBlueBotError(err, endpointUrl);
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "ai",
+          isError: true,
+          retryQuery: query,
+          text: classified.text,
+          thinking: classified.thinking,
+        },
+      ]);
+    } finally {
+      setLoading(false);
     }
-  }, [input]);
+  }, [input, loading]);
 
   useEffect(() => {
     const handleOpenBlueBot = (e) => {
@@ -100,10 +207,12 @@ function MiniAI() {
   const handleClearChat = () => {
     setMessages([initialGreeting]);
     setOpenThinking({});
+    setConnectionOk(true);
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
       handleSend();
     }
   };
@@ -235,8 +344,8 @@ function MiniAI() {
               </div>
               <div>
                 <h6 style={{ margin: 0, fontWeight: "800", fontSize: "15px" }}>BlueBot AI</h6>
-                <small style={{ color: "#86efac", fontSize: "11px", fontWeight: "600" }}>
-                  ● Master Travel & Support Assistant
+                <small style={{ color: connectionOk ? "#86efac" : "#fca5a5", fontSize: "11px", fontWeight: "600" }}>
+                  {connectionOk ? "● Live Travel & Support Assistant" : "● Backend Connection Issue"}
                 </small>
               </div>
             </div>
@@ -347,14 +456,29 @@ function MiniAI() {
                 style={{
                   alignSelf: m.sender === "user" ? "flex-end" : "flex-start",
                   maxWidth: "90%",
-                  backgroundColor: m.sender === "user" ? "#1446A0" : "#ffffff",
-                  color: m.sender === "user" ? "#ffffff" : "#1e293b",
+                  backgroundColor:
+                    m.sender === "user"
+                      ? "#1446A0"
+                      : m.isError
+                      ? "#fef2f2"
+                      : "#ffffff",
+                  color:
+                    m.sender === "user"
+                      ? "#ffffff"
+                      : m.isError
+                      ? "#7f1d1d"
+                      : "#1e293b",
                   padding: "10px 14px",
                   borderRadius:
                     m.sender === "user" ? "14px 14px 2px 14px" : "14px 14px 14px 2px",
                   fontSize: "13px",
                   boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-                  border: m.sender === "ai" ? "1px solid #e2e8f0" : "none",
+                  border:
+                    m.sender === "user"
+                      ? "none"
+                      : m.isError
+                      ? "1px solid #fecaca"
+                      : "1px solid #e2e8f0",
                 }}
               >
                 {/* Expandable Thinking Process Badge */}
@@ -380,6 +504,30 @@ function MiniAI() {
                 )}
 
                 {renderMessageText(m.text)}
+
+                {m.isError && m.retryQuery && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSend(m.retryQuery)}
+                    style={{
+                      marginTop: "8px",
+                      background: "#dc2626",
+                      color: "#ffffff",
+                      border: "none",
+                      borderRadius: "6px",
+                      padding: "4px 10px",
+                      fontSize: "12px",
+                      fontWeight: "700",
+                      cursor: loading ? "not-allowed" : "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    ↻ Retry
+                  </button>
+                )}
               </div>
             ))}
 

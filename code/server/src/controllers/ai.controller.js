@@ -96,8 +96,36 @@ router.post("/recommend", async (req, res) => {
  * 2. Master Conversational AI Travel & Troubleshooting Assistant (/ai/chat)
  */
 router.post("/chat", async (req, res) => {
+  const startedAt = Date.now();
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      console.warn("[BlueBot AI] POST /ai/chat rejected (400): Invalid JSON body");
+      return res.status(400).json({
+        error: "Invalid request payload. Expected a JSON object with a 'message' field.",
+      });
+    }
+
+    if (req.body.message !== undefined && typeof req.body.message !== "string") {
+      console.warn("[BlueBot AI] POST /ai/chat rejected (400): Non-string message");
+      return res.status(400).json({
+        error: "Invalid 'message' format. Expected a text string.",
+      });
+    }
+
     const rawMessage = (req.body.message || "").trim();
+    if (rawMessage.length > 2000) {
+      console.warn("[BlueBot AI] POST /ai/chat rejected (400): Message exceeds length limit");
+      return res.status(400).json({
+        error: "Message is too long. Please keep questions under 2000 characters.",
+      });
+    }
+
+    const historyCount = Array.isArray(req.body.history) ? req.body.history.length : 0;
+    const dbReady = mongoose.connection.readyState === 1;
+    console.info(
+      `[BlueBot AI] POST /ai/chat | msgLen=${rawMessage.length} | historyTurns=${historyCount} | dbReady=${dbReady}`
+    );
+
     if (!rawMessage) {
       return res.json({
         reply: "👋 Hello! I am **BlueBot AI**, your smart Bus Booking & Support Assistant. How can I assist you today?",
@@ -116,14 +144,30 @@ router.post("/chat", async (req, res) => {
     if (isPnrQuery) {
       const match = rawMessage.match(pnrPattern);
       if (match && match[1]) {
+        if (!dbReady) {
+          console.warn("[BlueBot AI] PNR lookup skipped (503): MongoDB not connected");
+          return res.status(503).json({
+            error: "Live booking database is temporarily unavailable for PNR lookup. Please retry in a few seconds.",
+            code: "DB_UNAVAILABLE",
+          });
+        }
+
         const queryCode = match[1].toLowerCase();
         let foundOrder = null;
 
-        if (queryCode.length === 24 && mongoose.Types.ObjectId.isValid(queryCode)) {
-          foundOrder = await OrderModel.findById(queryCode);
-        } else if (queryCode.length === 6) {
-          const recent = await OrderModel.find().sort({ createdAt: -1 }).limit(150);
-          foundOrder = recent.find((o) => o._id.toString().toLowerCase().endsWith(queryCode));
+        try {
+          if (queryCode.length === 24 && mongoose.Types.ObjectId.isValid(queryCode)) {
+            foundOrder = await OrderModel.findById(queryCode);
+          } else if (queryCode.length === 6) {
+            const recent = await OrderModel.find().sort({ createdAt: -1 }).limit(150);
+            foundOrder = recent.find((o) => o._id.toString().toLowerCase().endsWith(queryCode));
+          }
+        } catch (pnrErr) {
+          console.error(`[BlueBot AI] PNR lookup error (${Date.now() - startedAt}ms):`, pnrErr.message);
+          return res.status(503).json({
+            error: "Unable to query the booking database right now. Please try again shortly.",
+            code: "PNR_QUERY_FAILED",
+          });
         }
 
         if (foundOrder) {
@@ -623,10 +667,10 @@ router.post("/chat", async (req, res) => {
       thinking: "No exact route or FAQ intent recognized. Displayed comprehensive capability menu.",
     });
   } catch (error) {
-    console.error("AI Chat error:", error);
+    console.error(`[BlueBot AI] POST /ai/chat failed (${Date.now() - startedAt}ms):`, error.message);
     return res.status(500).json({
-      reply: "Sorry, I encountered an issue processing your request. Please try again.",
-      thinking: "Internal server error: " + error.message,
+      error: "Internal AI service error while processing your message. Please try again.",
+      reply: "Sorry, the backend encountered an error processing your request. Please try again.",
     });
   }
 });
