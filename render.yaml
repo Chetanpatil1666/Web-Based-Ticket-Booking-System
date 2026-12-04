@@ -1,13 +1,12 @@
 services:
   - type: web
-    name: bluebus-backend
+    name: bluebus-app
     runtime: node
     plan: free
     region: oregon
     branch: master
-    rootDir: code/server
-    buildCommand: npm install --no-audit --no-fund
-    startCommand: node index.js
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV

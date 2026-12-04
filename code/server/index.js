@@ -19,10 +19,7 @@ const connect = require("./src/configs/db");
 app.use(cors());
 app.use(express.json());
 
-// Health check endpoints for cloud deployment platforms (Render, Railway, AWS, etc.)
-app.get("/", (req, res) => {
-  res.status(200).json({ status: "OK", service: "BlueBus Express API", port });
-});
+// Health check endpoint for cloud deployment platforms (Render, Railway, AWS, etc.)
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "OK",
@@ -53,6 +50,19 @@ app.use("/ai", aiRouter);
 
 //Razorpay payment
 app.use("/api/payment", paymentController);
+
+// Serve unified React frontend build when running on Render or full-stack Node host
+const clientBuildPath = path.join(__dirname, "../client/build");
+if (!process.env.VERCEL && fs.existsSync(path.join(clientBuildPath, "index.html"))) {
+  app.use(express.static(clientBuildPath));
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(clientBuildPath, "index.html"));
+  });
+} else {
+  app.get("/", (req, res) => {
+    res.status(200).json({ status: "OK", service: "BlueBus Express API", port });
+  });
+}
 
 const UserModel = require("./src/models/user.model");
 
