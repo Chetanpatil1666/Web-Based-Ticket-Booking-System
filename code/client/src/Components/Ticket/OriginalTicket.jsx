@@ -157,6 +157,15 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
         useCORS: true,
         logging: false,
         backgroundColor: "#ffffff",
+        windowWidth: 1024,
+        onclone: (clonedDoc) => {
+          const clonedTicket = clonedDoc.querySelector(".original-ticket-wrapper");
+          if (clonedTicket) {
+            clonedTicket.classList.add("pdf-export-mode");
+            clonedTicket.style.width = "840px";
+            clonedTicket.style.maxWidth = "840px";
+          }
+        },
         ignoreElements: (el) => el.classList.contains("no-print"),
       });
 
@@ -382,6 +391,9 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
       </div>
 
       {/* 3. Traveller Details Table (Exact 5 Columns Matching Image) */}
+      <div className="classic-traveller-mobile-heading">
+        Traveller &amp; Seat Details
+      </div>
       <div className="classic-table-scroll">
       <table className="classic-traveller-table">
         <thead>
@@ -396,18 +408,19 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
         <tbody>
           {passengers.map((p, idx) => (
             <tr key={idx}>
-              <td>
+              <td data-label="Traveller Name">
                 <strong style={{ color: "#0f172a" }}>{p.name}</strong>
               </td>
-              <td style={{ textAlign: "center" }}>
+              <td data-label="Gender" style={{ textAlign: "center" }}>
                 {p.gender
                   ? p.gender.charAt(0).toUpperCase() +
                     p.gender.slice(1).toLowerCase()
                   : "Male"}
               </td>
-              <td style={{ textAlign: "center" }}>{p.age || 26}</td>
-              <td style={{ textAlign: "center" }}>{p.berth}</td>
+              <td data-label="Age" style={{ textAlign: "center" }}>{p.age || 26}</td>
+              <td data-label="Berth" style={{ textAlign: "center" }}>{p.berth}</td>
               <td
+                data-label="Seat No"
                 style={{
                   textAlign: "center",
                   fontWeight: "900",
@@ -422,7 +435,7 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
 
           {/* Additional Row Filler to match template height when single traveller */}
           {passengers.length === 1 && (
-            <tr style={{ height: "26px" }}>
+            <tr className="classic-filler-row" style={{ height: "26px" }}>
               <td>&nbsp;</td>
               <td>&nbsp;</td>
               <td>&nbsp;</td>
@@ -742,7 +755,7 @@ function OriginalTicket({ ticketData, onClose, showCloseButton = false }) {
             </span>
           </div>
 
-          <div className="responsive-grid-2" style={{ fontSize: "11.5px" }}>
+          <div className="classic-ai-grid">
             <div
               style={{
                 backgroundColor: "#ffffff",

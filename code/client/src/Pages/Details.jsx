@@ -335,7 +335,10 @@ function Details() {
   }
 
   return (
-    <div className={styles.details} style={{ maxWidth: "620px" }}>
+    <div
+      className={`${styles.details} ${step === 3 ? styles.detailsTicketStep : ""}`}
+      style={{ maxWidth: step === 3 ? "880px" : "620px" }}
+    >
       {/* ================= STEP 1: PASSENGER DETAILS ================= */}
       {step === 1 && (
         <form onSubmit={handleProceedToPayment}>
@@ -1087,7 +1090,7 @@ function Details() {
             }}
           >
             <span style={{ fontSize: "20px" }}>📱</span>
-            <div>
+            <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
               <strong>Instant Confirmation Alert Dispatched:</strong>
               <div style={{ color: "#15803d", fontSize: "11.5px" }}>
                 SMS &amp; WhatsApp ticket copy sent to <strong>+91 {creds?.phone || contactInfo.phone}</strong> and <strong>{creds?.email || contactInfo.email}</strong>.

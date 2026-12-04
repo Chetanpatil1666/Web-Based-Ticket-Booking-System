@@ -1561,6 +1561,8 @@ function Slider() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "8px",
                     borderBottom: "1px dashed #cbd5e1",
                     paddingBottom: "10px",
                     marginBottom: "12px",
@@ -1614,7 +1616,7 @@ function Slider() {
                       {pnrResult.passengers.map((p, idx) => {
                         const isFem = (p.gender || "").toLowerCase() === "female";
                         return (
-                          <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px" }}>
+                          <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px", fontSize: "12px" }}>
                             <span><strong>Seat {p.seat}:</strong> {p.name} ({p.age} yrs)</span>
                             <span
                               style={{
@@ -1635,11 +1637,11 @@ function Slider() {
                   </div>
                 )}
 
-                <div style={{ display: "flex", gap: "8px" }}>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                   <button
                     onClick={() => setShowOriginalTicketModal(true)}
                     style={{
-                      flex: 1.2,
+                      flex: "1.2 1 180px",
                       padding: "10px",
                       borderRadius: "8px",
                       border: "none",
@@ -1663,7 +1665,7 @@ function Slider() {
                       navigate("/myticket");
                     }}
                     style={{
-                      flex: 0.8,
+                      flex: "0.8 1 130px",
                       padding: "10px",
                       borderRadius: "8px",
                       border: "1px solid #cbd5e1",
@@ -1725,9 +1727,9 @@ function Slider() {
             backdropFilter: "blur(5px)",
             zIndex: 999999,
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
-            padding: "20px 10px",
+            padding: "14px 8px",
             overflowY: "auto",
           }}
           onClick={() => setShowOriginalTicketModal(false)}
@@ -1736,9 +1738,10 @@ function Slider() {
             style={{
               maxWidth: "860px",
               width: "100%",
-              maxHeight: "92vh",
+              maxHeight: "94vh",
+              margin: "auto 0",
               overflowY: "auto",
-              borderRadius: "18px",
+              borderRadius: "12px",
             }}
             onClick={(e) => e.stopPropagation()}
           >

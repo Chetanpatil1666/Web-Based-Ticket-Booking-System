@@ -1,5 +1,11 @@
-/* Official Classic Bus Ticket Invoice Styles - Exact Template Replication (media_1794110803139_46e3d7a3.jpg) */
+/* Official Classic Bus Ticket Invoice Styles */
+.original-ticket-wrapper,
+.original-ticket-wrapper * {
+  box-sizing: border-box;
+}
+
 .original-ticket-wrapper {
+  width: 100%;
   max-width: 840px;
   margin: 0 auto;
   background-color: #ffffff;
@@ -34,7 +40,7 @@
 .classic-ticket-banner {
   background-color: #4b3ee8;
   color: #ffffff;
-  padding: 18px 20px 14px 20px;
+  padding: 18px 46px 14px 46px;
   text-align: center;
   position: relative;
 }
@@ -72,6 +78,7 @@
   padding: 6px 10px;
   vertical-align: middle;
   word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .classic-th-purple {
@@ -101,6 +108,18 @@
 }
 
 /* 3. Traveller Details Table */
+.classic-traveller-mobile-heading {
+  display: none;
+  background-color: #4b3ee8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #3730a3;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
 .classic-traveller-table {
   width: 100%;
   border-collapse: collapse;
@@ -123,6 +142,8 @@
   padding: 7px 10px;
   color: #0f172a;
   vertical-align: middle;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .classic-total-row {
@@ -291,6 +312,13 @@
   padding: 12px 16px;
 }
 
+.classic-ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
 .classic-action-bar {
   display: flex;
   justify-content: flex-end;
@@ -301,52 +329,259 @@
 
 .classic-table-scroll {
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow-x: visible;
 }
 
-/* Mobile & Tablet Responsiveness (does not affect desktop or @media print) */
+/* Tablet Layout Adjustments (601px to 768px) */
 @media screen and (max-width: 768px) {
-  .classic-bottom-split {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-bottom-split {
     grid-template-columns: 1fr;
   }
 
-  .classic-terms-box {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-terms-box {
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table td,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table th {
     border-left: none;
     border-right: none;
   }
 
-  .classic-label {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-label {
     white-space: normal;
   }
 
-  .classic-meta-table,
-  .classic-traveller-table {
-    min-width: 520px;
+  .original-ticket-wrapper:not(.pdf-export-mode) .ticket-watermark {
+    font-size: 42px;
+    padding: 8px 20px;
+    letter-spacing: 3px;
+  }
+}
+
+/* Full Mobile Ticket & Invoice Optimization (320px to 600px) - Zero Horizontal Overflow */
+@media screen and (max-width: 600px) {
+  .original-ticket-wrapper:not(.pdf-export-mode) {
+    width: 100%;
+    max-width: 100%;
+    border-width: 1.5px;
+    border-radius: 10px;
   }
 
-  .ticket-watermark {
-    font-size: 46px;
-    padding: 8px 24px;
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ticket-banner {
+    padding: 14px 42px 12px 12px;
   }
 
-  .classic-ticket-title {
-    font-size: 26px;
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ticket-title {
+    font-size: 23px;
   }
 
-  .classic-mybillbook-banner {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ticket-subtitle {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  /* Stack Metadata Table Cleanly Within Screen Width */
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table tbody {
+    display: block;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table tr:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    background-color: #4b3ee8;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table th {
+    display: block;
+    flex: 1 1 auto;
+    width: auto !important;
+    font-size: 10.5px;
+    padding: 6px 8px;
+    border: none;
+    border-bottom: 1px solid #3730a3;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    width: 100% !important;
+    padding: 7px 10px;
+    font-size: 12px;
+    border: none;
+    border-bottom: 1px solid #cbd5e1;
+    text-align: left;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table td .classic-label {
+    margin-right: 4px;
+    font-size: 11.5px;
+    color: #475569;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table td .classic-val,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table td .classic-val-bold {
+    font-size: 12px;
+    line-height: 1.45;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* Responsive Mobile Card Layout for Traveller & Seat Details */
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-mobile-heading {
+    display: block;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tbody {
+    display: block;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table thead,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tr.classic-filler-row {
+    display: none;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tr {
+    display: block;
+    width: 100%;
+    border-bottom: 2px solid #94a3b8;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    width: 100% !important;
+    padding: 6px 10px;
+    font-size: 12px;
+    text-align: right !important;
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 800;
+    font-size: 11px;
+    color: #475569;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tr.classic-total-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #475569;
+    padding: 4px 0;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tr.classic-total-row td {
+    width: auto !important;
+    border: none;
+    padding: 4px 10px;
+    text-align: left !important;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table tr.classic-total-row td::before {
+    content: none;
+  }
+
+  /* Payment Breakup Table & Terms */
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table {
+    font-size: 11.5px;
+    table-layout: auto;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table th,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table td {
+    padding: 6px 10px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table td > div {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-terms-content {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  /* Bottom Panels */
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-mybillbook-banner {
     flex-wrap: wrap;
     text-align: center;
-    padding: 12px;
+    padding: 12px 10px;
+    gap: 8px;
+    font-size: 12px;
   }
 
-  .classic-action-bar {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-extra-panel {
+    padding: 12px 10px;
+    gap: 10px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-qr-strip {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ai-box {
+    padding: 10px 12px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ai-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-action-bar {
     justify-content: stretch;
+    gap: 8px;
   }
 
-  .classic-action-bar button {
-    flex: 1 1 160px;
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-action-bar button {
+    flex: 1 1 100%;
+    min-height: 44px;
     justify-content: center;
+    font-size: 13px !important;
+  }
+}
+
+/* Extra-Narrow Phones (320px to 380px) */
+@media screen and (max-width: 380px) {
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ticket-banner {
+    padding: 12px 38px 10px 10px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-ticket-title {
+    font-size: 20px;
+  }
+
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-meta-table td,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-traveller-table td,
+  .original-ticket-wrapper:not(.pdf-export-mode) .classic-payment-table td {
+    padding: 5px 8px;
+    font-size: 11px;
   }
 }
 

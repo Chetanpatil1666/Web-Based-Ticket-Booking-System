@@ -916,9 +916,9 @@ function Myticket() {
             backdropFilter: "blur(6px)",
             zIndex: 99999,
             display: "flex",
-            alignItems: "center",
+            alignItems: "flex-start",
             justifyContent: "center",
-            padding: "20px 10px",
+            padding: "14px 8px",
             overflowY: "auto",
           }}
           onClick={() => setSelectedTicketModal(null)}
@@ -928,8 +928,9 @@ function Myticket() {
               maxWidth: "880px",
               width: "100%",
               maxHeight: "94vh",
+              margin: "auto 0",
               overflowY: "auto",
-              borderRadius: "18px",
+              borderRadius: "12px",
             }}
             onClick={(e) => e.stopPropagation()}
           >
